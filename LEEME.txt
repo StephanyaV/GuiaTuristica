@@ -1,0 +1,19 @@
+GUÍA CANCÚN - ARCHIVOS ACTUALIZADOS
+
+Qué hacer:
+1. Cierra Android Studio.
+2. Extrae este zip DENTRO de C:\hackathon\guia_turistica y elige "Reemplazar los archivos".
+   (No toca la carpeta android, package.json ni node_modules.)
+3. Borra los PNG viejos de src\assets (ya no se usan, pesaban ~11 MB).
+4. En PowerShell:
+     cd C:\hackathon\guia_turistica
+     pnpm build
+     npx cap sync
+     npx cap open android
+5. En Android Studio dale Run (el play verde).
+
+Cada vez que cambies algo en src\ repite: pnpm build  y  npx cap sync.
+
+Notas:
+- Precios, horarios y distancias de src\data\actividades.ts son de ejemplo. Edítalos con los reales.
+- El tipo de cambio USD->MXN está en src\lib\filtros.ts (TASA_USD_MXN = 18).

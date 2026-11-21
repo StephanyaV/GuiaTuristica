@@ -1,0 +1,12 @@
+{
+  "title": "Guía Cancún",
+  "language": "es",
+  "description": "Guía turística de Cancún que ayuda a visitantes a descubrir actividades, filtrar opciones por presupuesto y explorar lugares en un mapa ilustrado.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
