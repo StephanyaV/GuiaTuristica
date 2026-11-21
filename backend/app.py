@@ -121,6 +121,82 @@ def update_preferences():
         conn.commit()
 
     return jsonify({"user": user})
+
+
+@app.get("/api/activities/saved")
+def get_saved_activities():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"activities": []}), 401
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT id, user_id, activity_slug, activity_title, category, estimated_cost_mxn, created_at
+                FROM saved_activities
+                WHERE user_id = %s
+                ORDER BY created_at DESC;
+                """,
+                (user_id,),
+            )
+            activities = cur.fetchall()
+
+    return jsonify({"activities": activities})
+
+
+@app.post("/api/activities/saved")
+def save_activity():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"error": "No autenticado"}), 401
+
+    data = request.get_json() or {}
+    activity_slug = (data.get("activity_slug") or "").strip()
+    activity_title = (data.get("activity_title") or "").strip()
+    category = (data.get("category") or "").strip()
+    estimated_cost_mxn = data.get("estimated_cost_mxn", 0)
+
+    if not activity_slug or not activity_title:
+        return jsonify({"error": "Datos de actividad incompletos"}), 400
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO saved_activities (user_id, activity_slug, activity_title, category, estimated_cost_mxn)
+                VALUES (%s, %s, %s, %s, %s)
+                ON CONFLICT (user_id, activity_slug) DO UPDATE
+                SET activity_title = EXCLUDED.activity_title,
+                    category = EXCLUDED.category,
+                    estimated_cost_mxn = EXCLUDED.estimated_cost_mxn
+                RETURNING id, user_id, activity_slug, activity_title, category, estimated_cost_mxn, created_at;
+                """,
+                (user_id, activity_slug, activity_title, category, estimated_cost_mxn),
+            )
+            activity = cur.fetchone()
+        conn.commit()
+
+    return jsonify({"activity": activity}), 201
+
+
+@app.delete("/api/activities/saved/<activity_slug>")
+def delete_saved_activity(activity_slug):
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"error": "No autenticado"}), 401
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "DELETE FROM saved_activities WHERE user_id = %s AND activity_slug = %s;",
+                (user_id, activity_slug),
+            )
+        conn.commit()
+
+    return jsonify({"ok": True})
+
+
 if __name__ == "__main__":
     init_db()
     app.run(debug=True, port=5000)

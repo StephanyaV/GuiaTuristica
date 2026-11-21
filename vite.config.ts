@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import fs from 'node:fs'
 import path from 'node:path'
+import { spawn, type ChildProcess } from 'node:child_process'
 
 import siteConfiguration from './.figma/make/site.json'
 
@@ -26,6 +27,7 @@ react(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
       figmaLinkedPackageSourcemaps(),
+      flaskBackendPlugin(),
     ],
     resolve: {
       alias: {
@@ -36,6 +38,12 @@ react(),
       host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',
       port: parseInt(process.env.PORT || '8443'),
       strictPort: true,
+      proxy: {
+        '/api': {
+          target: 'http://127.0.0.1:5001',
+          changeOrigin: true,
+        },
+      },
       watch: {
         ignored: [
           '**/.figma/**',
@@ -447,6 +455,46 @@ function figmaLinkedPackageSourcemaps(): Plugin {
       })
       delete map.sourceRoot
       return { code: code.replace(sourceMappingUrl, ''), map }
+    },
+  }
+}
+
+function flaskBackendPlugin(): Plugin {
+  let backendProcess: ChildProcess | null = null
+
+  return {
+    name: 'flask-backend-runner',
+    configureServer(server) {
+      const startBackend = async () => {
+        try {
+          const res = await fetch('http://127.0.0.1:5001/api/auth/me')
+          const ct = res.headers.get('content-type') || ''
+          if (ct.includes('application/json')) return
+        } catch {}
+
+        const cmd = process.platform === 'win32' ? 'python' : 'python3'
+        const backendDir = path.resolve(__dirname, 'backend')
+        backendProcess = spawn(
+          cmd,
+          [
+            '-c',
+            'import threading\nfrom app import app, init_db\ndef _init():\n try:\n  init_db()\n except Exception as e:\n  print(e)\nthreading.Thread(target=_init, daemon=True).start()\napp.run(debug=True, port=5001, use_reloader=False)',
+          ],
+          {
+            cwd: backendDir,
+            stdio: 'inherit',
+            env: { ...process.env },
+          },
+        )
+      }
+
+      void startBackend()
+
+      server.httpServer?.on('close', () => {
+        if (backendProcess && !backendProcess.killed) {
+          backendProcess.kill()
+        }
+      })
     },
   }
 }

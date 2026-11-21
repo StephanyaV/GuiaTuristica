@@ -16,6 +16,7 @@ import { Icono } from './components/Icono'
 import { MapaCancun } from './components/MapaCancun'
 import { Presupuesto, type Periodo } from './components/Presupuesto'
 import { TarjetaActividad } from './components/TarjetaActividad'
+import { CuentaUsuario } from './components/CuentaUsuario'
 
 export default function App() {
   const [textoBusqueda, setTextoBusqueda] = useState('')
@@ -131,6 +132,17 @@ export default function App() {
           <span><strong>Cancún, Q.R.</strong><small>Distancias desde el centro</small></span>
         </div>
       </header>
+
+      <CuentaUsuario
+        periodo={periodo}
+        onPeriodo={setPeriodo}
+        monto={monto}
+        onMonto={setMonto}
+        moneda={moneda}
+        onMoneda={setMoneda}
+        favoritos={favoritos}
+        onAlternarFavorito={alternar}
+      />
 
       <Buscador
         texto={textoBusqueda}
