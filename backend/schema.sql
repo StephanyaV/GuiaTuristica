@@ -19,3 +19,15 @@ CREATE TABLE IF NOT EXISTS saved_activities (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(user_id, activity_slug)
 );
+
+CREATE TABLE IF NOT EXISTS places (
+    id SERIAL PRIMARY KEY,
+    slug VARCHAR(120) UNIQUE NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    category VARCHAR(80) NOT NULL,
+    lat NUMERIC(10, 6) NOT NULL,
+    lon NUMERIC(10, 6) NOT NULL,
+    color VARCHAR(30) DEFAULT 'blue',
+    estimated_cost_mx NUMERIC(10, 2) DEFAULT 0.00,
+    description TEXT
+);
