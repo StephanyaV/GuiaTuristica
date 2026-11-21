@@ -1,16 +1,15 @@
-<<<<<<< HEAD
 import os
+from pathlib import Path
 from flask import Flask, request, jsonify, session
 from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
-load_dotenv()
+
+env_path = Path(__file__).resolve().parent / ".env"
+load_dotenv(dotenv_path=env_path)
+
 import psycopg
-
 from database import get_connection, init_db
-
-
-
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "dev-secret-key")
 CORS(app, supports_credentials=True)
@@ -122,11 +121,6 @@ def update_preferences():
         conn.commit()
 
     return jsonify({"user": user})
-
-
-=======
-from database import init_db
->>>>>>> 87ebc3cf25fa3e6bd0569b805a178392fad5753b
 if __name__ == "__main__":
     init_db()
     app.run(debug=True, port=5000)
