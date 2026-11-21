@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import os
 from flask import Flask, request, jsonify, session
 from flask_cors import CORS
@@ -123,6 +124,9 @@ def update_preferences():
     return jsonify({"user": user})
 
 
+=======
+from database import init_db
+>>>>>>> 87ebc3cf25fa3e6bd0569b805a178392fad5753b
 if __name__ == "__main__":
     init_db()
     app.run(debug=True, port=5000)
